@@ -15,14 +15,14 @@ export default async function Home() {
         <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight bg-gradient-to-r from-purple-400 via-pink-300 to-white bg-clip-text text-transparent mb-5">
           Sparkle up your world
         </h1>
-        <p className="text-lg sm:text-xl text-slate-700/80 leading-relaxed">
+        <p className="text-lg sm:text-xl text-slate-700/80 leading-relaxed dark:text-slate-300">
           Hand-mixed, ethically sourced glitter for every project, mood, and
           mischief.
         </p>
       </section>
 
       {products.length === 0 ? (
-        <p className="text-center text-slate-600">
+        <p className="text-center text-slate-600 dark:text-slate-400">
           No products yet — run the seed script to add some sparkle.
         </p>
       ) : (
