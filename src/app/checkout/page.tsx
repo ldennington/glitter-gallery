@@ -21,54 +21,54 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <p className="text-purple-600">Your cart is empty.</p>
+        <p className="text-purple-600 dark:text-purple-300">Your cart is empty.</p>
       </div>
     );
   }
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl font-bold text-purple-900 mb-8">Checkout</h1>
+      <h1 className="text-3xl font-bold text-purple-900 mb-8 dark:text-purple-100">Checkout</h1>
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl shadow-md border border-purple-100 p-6 space-y-4"
+        className="bg-white rounded-2xl shadow-md border border-purple-100 p-6 space-y-4 dark:bg-slate-900 dark:border-slate-700"
       >
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1">
+          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
             Name
           </label>
           <input
             required
             name="name"
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1">
+          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
             Email
           </label>
           <input
             required
             type="email"
             name="email"
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1">
+          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
             Shipping address
           </label>
           <textarea
             required
             name="address"
             rows={3}
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
           />
         </div>
 
-        <div className="border-t border-purple-100 pt-4 flex items-center justify-between">
-          <span className="text-purple-700 font-medium">Total</span>
-          <span className="text-xl font-bold text-purple-900">
+        <div className="border-t border-purple-100 pt-4 flex items-center justify-between dark:border-slate-700">
+          <span className="text-purple-700 font-medium dark:text-purple-300">Total</span>
+          <span className="text-xl font-bold text-purple-900 dark:text-purple-100">
             ${totalPrice.toFixed(2)}
           </span>
         </div>
