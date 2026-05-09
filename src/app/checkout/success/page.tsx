@@ -6,7 +6,7 @@ export default function CheckoutSuccessPage() {
       <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
         ✨ Order placed! ✨
       </h1>
-      <p className="text-purple-700 mt-4">
+      <p className="text-purple-700 mt-4 dark:text-purple-200">
         Thanks for shopping with Glitter Gallery. Your sparkle is on its way.
       </p>
       <Link

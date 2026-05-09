@@ -3,12 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Header() {
   const { totalItems } = useCart();
 
   return (
-    <header className="bg-white border-b border-slate-100 sticky top-0 z-50">
+    <header className="bg-white/95 border-b border-slate-100 sticky top-0 z-50 backdrop-blur dark:bg-slate-950/95 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-24">
           <Link href="/" className="flex items-center gap-3 group">
@@ -26,10 +27,11 @@ export default function Header() {
           </Link>
 
           <nav className="flex items-center gap-6">
+            <ThemeToggle />
             <Link
               href="/cart"
               aria-label={`Cart (${totalItems} items)`}
-              className="relative text-slate-700 hover:text-slate-900 transition-colors"
+              className="relative text-slate-700 hover:text-slate-900 transition-colors dark:text-slate-300 dark:hover:text-slate-100"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -46,7 +48,7 @@ export default function Header() {
                 />
               </svg>
               {totalItems > 0 && (
-                <span className="absolute -top-2 -right-2 bg-slate-900 text-white text-xs font-medium rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-slate-900 text-white text-xs font-medium rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center dark:bg-slate-200 dark:text-slate-900">
                   {totalItems}
                 </span>
               )}
