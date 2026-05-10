@@ -83,6 +83,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+
       - name: Log in to Azure
         uses: azure/login@v2
         with:
@@ -92,5 +95,10 @@ jobs:
 
       - name: Run Prisma migrations
         run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      
+      - name: Seed database
+        run: npm run db:seed
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
