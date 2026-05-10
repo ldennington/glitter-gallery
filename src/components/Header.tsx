@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useFlags } from "launchdarkly-react-client-sdk";
 import { useCart } from "@/lib/cart-context";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Header() {
   const { totalItems } = useCart();
+  const { darkMode } = useFlags();
 
   return (
     <header className="bg-white/95 border-b border-slate-100 sticky top-0 z-50 backdrop-blur dark:bg-slate-950/95 dark:border-slate-800">
@@ -14,7 +16,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-24">
           <Link href="/" className="flex items-center gap-3 group">
             <Image
-              src="/logo.png"
+              src="/logo.svg"
               alt="Glitter Gallery"
               width={88}
               height={88}
@@ -27,7 +29,7 @@ export default function Header() {
           </Link>
 
           <nav className="flex items-center gap-6">
-            <ThemeToggle />
+            {darkMode && <ThemeToggle />}
             <Link
               href="/cart"
               aria-label={`Cart (${totalItems} items)`}
