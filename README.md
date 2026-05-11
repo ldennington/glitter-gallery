@@ -19,10 +19,16 @@ Built with
 - [Node.js](https://nodejs.org/)
 - [Docker](https://www.docker.com/)
 
-### 1. Start a local PostgreSQL database
+### 1. Clone the repo
 
 ```bash
-docker run --name glitter-gallery-db \
+git clone https://github.com/ldennington/glitter-gallery.git
+```
+
+### 2. Start a local PostgreSQL database
+
+```bash
+docker run --name glitter-gallery-server \
   -e POSTGRES_USER=glitter \
   -e POSTGRES_PASSWORD=<any-password-you-choose> \
   -e POSTGRES_DB=glitter-gallery-db \
@@ -80,12 +86,34 @@ npm run build   # Production build
 
 ## 🚩 Feature Flags (LaunchDarkly)
 
-This project uses LaunchDarkly for feature flag management with two SDKs:
+This project uses LaunchDarkly for feature flag management. 
+### Flag Keys
+
+Create the following boolean flags in your LaunchDarkly project before running
+the app (make sure to do so in the environment for which you copied the SDK key
+and client ID above).
+
+| Flag key | Description |
+|----------|-------------|
+| `dark-mode` | Enables the dark mode theme toggle |
+| `search` | Enables the product search bar |
+
+For search, add an individual target to enable the feature for user Aatxe. Add
+a rule to enable the feature for users in the US. Add a default rule to disable
+the feature. This will allow you to flip between users in the dropdown at the
+top left of the site to see those for whom the feature is enabled and those for
+whom it is not.
+### SDKs
+
+If you would like to add new feature flags to the project, you can use the
+corresponding LaunchDarkly SDK:
 
 | SDK | Type | Key Variable | Init File |
 |-----|------|-------------|-----------|
 | `@launchdarkly/node-server-sdk` | Server-side | `LAUNCHDARKLY_SDK_KEY` | `src/lib/launchdarkly.ts` |
 | `launchdarkly-react-client-sdk` | Client-side | `NEXT_PUBLIC_LAUNCHDARKLY_CLIENT_SIDE_ID` | `src/lib/launchdarkly-client-provider.tsx` |
+
+You can manually set up each SDK using the following instructions.
 
 **Server-side** — import `ldClient` and evaluate flags with a context:
 
@@ -108,19 +136,11 @@ export function MyComponent() {
 }
 ```
 
-### Flag Keys
-
-Create the following boolean flags in your LaunchDarkly project before running the app:
-
-| Flag key | Description |
-|----------|-------------|
-| `dark-mode` | Enables the dark mode theme toggle |
-| `search` | Enables the product search bar |
-
 ### 🤖 LaunchDarkly MCP Server
 
-If you want to manage feature flags from your AI-powered editor or terminal,
-install the [LaunchDarkly MCP server](https://mcp.launchdarkly.com/mcp/fm/install).
+If you want to create and manage feature flags from your AI-powered editor or
+terminal, install the [LaunchDarkly MCP
+server](https://mcp.launchdarkly.com/mcp/fm/install).
 
 ---
 
@@ -134,24 +154,39 @@ waiting for real users.
 
 ### 1. Set up the experiment in LaunchDarkly
 
-In your LaunchDarkly project, create a `revenue-per-user` metric and attach it
-to an experiment on the `search` flag.
+In your LaunchDarkly project, create a metric with the following attributes:
 
-Next, create an experiment that uses `search` as the feature flag and the
-`revenue-per-user` metric as the experiment metric. Start the experiment
-iteration before running the script so events are attributed correctly.
+- **Event kind:** Custom
+- **Event key:** `revenue-per-user`
+- **What do you want to measure?:** Value/Size
+- **Choose how multiple event values are aggregated per unit:** Sum
+- **Choose how to handle units that do not generate the event:** Include units
+and set the value to 0
+- **Metric definition:** Average value of the per user event sum, where higher
+is better
+- **Unit of measure:** $
+- **Metric name:** Revenue per user
+
+Leave all other values set to their defaults.
+
+Next, create an experiment with the following attributes (make sure to do so in
+the environment for which you copied the SDK key and client ID above):
+
+- **Experiment name:** Search uplift
+- **Hypothesis:** Showing the search bar will increase amount paid per user
+- **Metrics:** Revenue per user
+- **Flag or AI Config:** search
+
+Leave all other values set to their defaults.
 
 ### 2. Run the simulation
-
-Make sure `LAUNCHDARKLY_SDK_KEY` is set in your `.env` for the experiment
-environment (see the setup section above for more details), then:
 
 ```bash
 # Default: 1,000 simulated users
 npm run simulate:purchases
 
 # Or override the user count
-npm run simulate:purchases -- --users 5000
+npm run simulate:purchases -- --users 10000
 ```
 
 The script prints a summary of how many users were enrolled in each arm,
