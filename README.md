@@ -121,3 +121,45 @@ Create the following boolean flags in your LaunchDarkly project before running t
 
 If you want to manage feature flags from your AI-powered editor or terminal,
 install the [LaunchDarkly MCP server](https://mcp.launchdarkly.com/mcp/fm/install).
+
+---
+
+## 🧪 Running the `search` Experiment
+
+The `search` flag is wired up as an experiment that measures whether exposing
+the product search bar lifts conversion. The
+[`scripts/simulate-purchases.ts`](scripts/simulate-purchases.ts) script
+generates synthetic traffic so the experiment has data to evaluate without
+waiting for real users.
+
+### 1. Set up the experiment in LaunchDarkly
+
+In your LaunchDarkly project, create a `revenue-per-user` metric and attach it
+to an experiment on the `search` flag.
+
+Next, create an experiment that uses `search` as the feature flag and the
+`revenue-per-user` metric as the experiment metric. Start the experiment
+iteration before running the script so events are attributed correctly.
+
+### 2. Run the simulation
+
+Make sure `LAUNCHDARKLY_SDK_KEY` is set in your `.env` for the experiment
+environment (see the setup section above for more details), then:
+
+```bash
+# Default: 1,000 simulated users
+npm run simulate:purchases
+
+# Or override the user count
+npm run simulate:purchases -- --users 5000
+```
+
+The script prints a summary of how many users were enrolled in each arm,
+how `revenue-per-user` events were sent, and the total simulated revenue.
+
+### 3. View results
+
+Open the experiment in the LaunchDarkly UI. Results typically appear within a
+few minutes after the events flush. Re-run the script (optionally with a
+larger `--users` value) to accumulate more data and tighten the confidence
+intervals.
