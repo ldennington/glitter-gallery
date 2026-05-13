@@ -16,7 +16,7 @@ Built with
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/)
+- [Node.js](https://nodejs.org/) (v22+)
 - [Docker](https://www.docker.com/)
 
 ### 1. Clone the repo
