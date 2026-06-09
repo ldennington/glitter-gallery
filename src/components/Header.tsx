@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useFlags } from "launchdarkly-react-client-sdk";
 import { useCart } from "@/lib/cart-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import SearchBar from "@/components/SearchBar";
@@ -10,7 +9,6 @@ import UserSwitcher from "@/components/UserSwitcher";
 
 export default function Header() {
   const { totalItems } = useCart();
-  const { darkMode } = useFlags();
 
   return (
     <header className="bg-white/95 border-b border-slate-100 sticky top-0 z-50 backdrop-blur dark:bg-slate-950/95 dark:border-slate-800">
@@ -35,7 +33,7 @@ export default function Header() {
 
           <nav className="flex items-center gap-6">
             <SearchBar />
-            {darkMode && <ThemeToggle />}
+            <ThemeToggle />
             <Link
               href="/cart"
               aria-label={`Cart (${totalItems} items)`}

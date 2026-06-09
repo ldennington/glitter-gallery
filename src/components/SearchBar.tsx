@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useFlags } from "launchdarkly-react-client-sdk";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -15,7 +14,6 @@ interface Product {
 }
 
 export default function SearchBar() {
-  const { search } = useFlags();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -61,8 +59,6 @@ export default function SearchBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (!search) return null;
-
   function handleChange(value: string) {
     setQuery(value);
     if (!value.trim()) {
@@ -70,8 +66,6 @@ export default function SearchBar() {
       setIsOpen(false);
     }
   }
-
-  if (!search) return null;
 
   return (
     <div ref={containerRef} className="relative">

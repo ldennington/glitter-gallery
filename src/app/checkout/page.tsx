@@ -2,25 +2,20 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLDClient } from "launchdarkly-react-client-sdk";
 import { useCart } from "@/lib/cart-context";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, totalPrice, clearCart } = useCart();
-  const ldClient = useLDClient();
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
     setSubmitting(true);
     // TODO: POST to /api/orders when implemented.
     await new Promise((r) => setTimeout(r, 400));
-    ldClient?.track(
-      "revenue-per-user",
-      { itemCount: items.length },
-      totalPrice
-    );
     clearCart();
     router.push("/checkout/success");
   }
