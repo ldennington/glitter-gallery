@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import SearchBar from "@/components/SearchBar";
-import UserSwitcher from "@/components/UserSwitcher";
 
 export default function Header() {
   const { totalItems } = useCart();
@@ -28,7 +27,6 @@ export default function Header() {
                 Glitter Gallery
               </span>
             </Link>
-            <UserSwitcher />
           </div>
 
           <nav className="flex items-center gap-6">
