@@ -6,6 +6,10 @@ import AddToCartButton from "./AddToCartButton";
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 export default async function ProductPage({
   params,
 }: {
