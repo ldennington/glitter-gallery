@@ -35,7 +35,9 @@ export default function SearchBar() {
   }, []);
 
   useEffect(() => {
-    if (!query.trim()) {
+    if (query.trim().length < 2) {
+      setResults([]);
+      setIsOpen(false);
       return;
     }
 

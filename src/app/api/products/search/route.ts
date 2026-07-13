@@ -4,11 +4,19 @@ import { prisma } from "@/lib/prisma";
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 
-  if (!query) {
+  if (query.length < 2) {
     return NextResponse.json([]);
   }
 
   const products = await prisma.product.findMany({
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      image: true,
+      category: true,
+    },
     where: {
       inStock: true,
       OR: [
@@ -18,6 +26,7 @@ export async function GET(request: NextRequest) {
       ],
     },
     orderBy: { createdAt: "desc" },
+    take: 8,
   });
 
   return NextResponse.json(products);
