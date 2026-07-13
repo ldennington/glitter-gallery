@@ -36,8 +36,6 @@ export default function SearchBar() {
 
   useEffect(() => {
     if (query.trim().length < 2) {
-      setResults([]);
-      setIsOpen(false);
       return;
     }
 
@@ -63,7 +61,7 @@ export default function SearchBar() {
 
   function handleChange(value: string) {
     setQuery(value);
-    if (!value.trim()) {
+    if (value.trim().length < 2) {
       setResults([]);
       setIsOpen(false);
     }
