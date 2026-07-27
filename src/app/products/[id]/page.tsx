@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getProductById } from "@/lib/product-data";
 import AddToCartButton from "./AddToCartButton";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export default async function ProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = await prisma.product.findUnique({ where: { id } });
+  const product = await getProductById(id);
 
   if (!product) notFound();
 

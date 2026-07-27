@@ -1,13 +1,10 @@
-import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/ProductCard";
+import { getInStockProducts } from "@/lib/product-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const products = await prisma.product.findMany({
-    where: { inStock: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const products = await getInStockProducts();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
