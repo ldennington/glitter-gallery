@@ -7,7 +7,6 @@ import Image from "next/image";
 interface Product {
   id: string;
   name: string;
-  description: string;
   price: number;
   image: string;
   category: string;
