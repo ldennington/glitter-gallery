@@ -18,6 +18,15 @@ export async function GET(request: NextRequest) {
       ],
     },
     orderBy: { createdAt: "desc" },
+    take: 8,
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      image: true,
+      category: true,
+    },
   });
 
   return NextResponse.json(products);
