@@ -2,14 +2,29 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  formatShippingAddress,
+  validateStructuredAddress,
+  type AddressFieldErrors,
+} from "@/lib/address";
 import { useCart } from "@/lib/cart-context";
 import { PEAK_PROMO_CODE } from "@/lib/pricing";
+import { US_STATES } from "@/lib/us-states";
+
+const inputClassName =
+  "w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500";
+
+const labelClassName =
+  "block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200";
+
+const fieldErrorClassName = "mt-1 text-sm text-red-600 dark:text-red-400";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, totalPrice, clearCart } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
   const [promoCode, setPromoCode] = useState(PEAK_PROMO_CODE);
 
   async function handleSubmit(
@@ -18,12 +33,28 @@ export default function CheckoutPage() {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
+    setFieldErrors({});
 
     const formData = new FormData(e.currentTarget);
+    const structuredAddress = {
+      line1: String(formData.get("addressLine1") ?? ""),
+      line2: String(formData.get("addressLine2") ?? ""),
+      city: String(formData.get("city") ?? ""),
+      state: String(formData.get("state") ?? ""),
+      zip: String(formData.get("zip") ?? ""),
+    };
+
+    const addressErrors = validateStructuredAddress(structuredAddress);
+    if (Object.keys(addressErrors).length > 0) {
+      setFieldErrors(addressErrors);
+      setSubmitting(false);
+      return;
+    }
+
     const payload = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
-      address: String(formData.get("address") ?? ""),
+      address: formatShippingAddress(structuredAddress),
       promoCode: promoCode.trim() || null,
       items: items.map((item) => ({
         productId: item.id,
@@ -75,46 +106,162 @@ export default function CheckoutPage() {
         className="bg-white rounded-2xl shadow-md border border-purple-100 p-6 space-y-4 dark:bg-slate-900 dark:border-slate-700"
       >
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
+          <label htmlFor="name" className={labelClassName}>
             Name
           </label>
           <input
+            id="name"
             required
             name="name"
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
+            className={inputClassName}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
+          <label htmlFor="email" className={labelClassName}>
             Email
           </label>
           <input
+            id="email"
             required
             type="email"
             name="email"
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
+            className={inputClassName}
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
+
+        <fieldset className="space-y-4">
+          <legend className="text-sm font-semibold text-purple-900 dark:text-purple-100">
             Shipping address
-          </label>
-          <textarea
-            required
-            name="address"
-            rows={3}
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
-          />
-        </div>
+          </legend>
+
+          <div>
+            <label htmlFor="addressLine1" className={labelClassName}>
+              Address Line 1
+            </label>
+            <input
+              id="addressLine1"
+              name="addressLine1"
+              autoComplete="address-line1"
+              aria-invalid={Boolean(fieldErrors.line1)}
+              aria-describedby={
+                fieldErrors.line1 ? "addressLine1-error" : undefined
+              }
+              className={inputClassName}
+            />
+            {fieldErrors.line1 && (
+              <p
+                id="addressLine1-error"
+                className={fieldErrorClassName}
+                role="alert"
+              >
+                {fieldErrors.line1}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="addressLine2" className={labelClassName}>
+              Address Line 2{" "}
+              <span className="font-normal text-purple-500 dark:text-purple-400">
+                (optional)
+              </span>
+            </label>
+            <input
+              id="addressLine2"
+              name="addressLine2"
+              autoComplete="address-line2"
+              className={inputClassName}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="city" className={labelClassName}>
+              City
+            </label>
+            <input
+              id="city"
+              name="city"
+              autoComplete="address-level2"
+              aria-invalid={Boolean(fieldErrors.city)}
+              aria-describedby={fieldErrors.city ? "city-error" : undefined}
+              className={inputClassName}
+            />
+            {fieldErrors.city && (
+              <p id="city-error" className={fieldErrorClassName} role="alert">
+                {fieldErrors.city}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="state" className={labelClassName}>
+                State
+              </label>
+              <select
+                id="state"
+                name="state"
+                autoComplete="address-level1"
+                defaultValue=""
+                aria-invalid={Boolean(fieldErrors.state)}
+                aria-describedby={
+                  fieldErrors.state ? "state-error" : undefined
+                }
+                className={inputClassName}
+              >
+                <option value="" disabled>
+                  Select state
+                </option>
+                {US_STATES.map((state) => (
+                  <option key={state.code} value={state.code}>
+                    {state.name}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.state && (
+                <p
+                  id="state-error"
+                  className={fieldErrorClassName}
+                  role="alert"
+                >
+                  {fieldErrors.state}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="zip" className={labelClassName}>
+                ZIP Code
+              </label>
+              <input
+                id="zip"
+                name="zip"
+                autoComplete="postal-code"
+                inputMode="numeric"
+                placeholder="12345 or 12345-6789"
+                aria-invalid={Boolean(fieldErrors.zip)}
+                aria-describedby={fieldErrors.zip ? "zip-error" : undefined}
+                className={inputClassName}
+              />
+              {fieldErrors.zip && (
+                <p id="zip-error" className={fieldErrorClassName} role="alert">
+                  {fieldErrors.zip}
+                </p>
+              )}
+            </div>
+          </div>
+        </fieldset>
+
         <div>
-          <label className="block text-sm font-medium text-purple-800 mb-1 dark:text-purple-200">
+          <label htmlFor="promoCode" className={labelClassName}>
             Promo code
           </label>
           <input
+            id="promoCode"
             value={promoCode}
             onChange={(e) => setPromoCode(e.target.value)}
             name="promoCode"
-            className="w-full rounded-lg border border-purple-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-purple-500"
+            className={inputClassName}
           />
           <p className="text-xs text-purple-500 mt-1 dark:text-purple-400">
             Peak season: {PEAK_PROMO_CODE} saves 20%.
