@@ -40,3 +40,38 @@ model OrderItem {
   product   Product @relation(fields: [productId], references: [id])
   order     Order   @relation(fields: [orderId], references: [id])
 }
+
+model Incident {
+  id          String          @id @default(cuid())
+  alertId     String          @unique
+  service     String
+  severity    String
+  summary     String
+  labels      Json?
+  status      String          @default("open")
+  branchName  String?
+  prUrl       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  stages      IncidentStage[]
+}
+
+model IncidentStage {
+  id           String    @id @default(cuid())
+  incidentId   String
+  stage        String
+  status       String    @default("queued")
+  attempt      Int       @default(1)
+  agentId      String?
+  runId        String?
+  artifactJson Json?
+  error        String?
+  claimedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  incident     Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, stage])
+  @@index([status, stage])
+}
