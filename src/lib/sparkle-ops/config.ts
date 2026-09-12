@@ -1,0 +1,56 @@
+import type { SparkleOpsRuntime } from "./types";
+
+export function getSparkleOpsRuntime(): SparkleOpsRuntime {
+  const value = process.env.SPARKLE_OPS_RUNTIME?.toLowerCase();
+  return value === "cloud" ? "cloud" : "local";
+}
+
+export function getRepoRoot(): string {
+  return process.env.SPARKLE_OPS_REPO_ROOT ?? process.cwd();
+}
+
+export function getRepoUrl(): string {
+  return (
+    process.env.SPARKLE_OPS_REPO_URL ??
+    "https://github.com/ldennington/glitter-gallery"
+  );
+}
+
+export function getCursorApiKey(): string {
+  const key = process.env.CURSOR_API_KEY?.trim();
+  if (!key) {
+    throw new Error("CURSOR_API_KEY is required for Sparkle Ops.");
+  }
+  return key;
+}
+
+export function getWebhookSecret(): string {
+  return process.env.SPARKLE_OPS_WEBHOOK_SECRET ?? "sparkle-ops-dev-secret";
+}
+
+export function getModelId(): string {
+  return process.env.SPARKLE_OPS_MODEL ?? "composer-2.5";
+}
+
+export function branchNameForIncident(incidentId: string): string {
+  const shortId = incidentId.replace(/-/g, "").slice(0, 8);
+  return `sparkle-ops/${shortId}`;
+}
+
+export function workerPollMs(): number {
+  return Number(process.env.SPARKLE_OPS_POLL_MS ?? 3000);
+}
+
+export function maxFixRetries(): number {
+  return Number(process.env.SPARKLE_OPS_MAX_FIX_RETRIES ?? 2);
+}
+
+export function ghAvailable(): boolean {
+  return Boolean(process.env.GH_TOKEN || process.env.GITHUB_TOKEN);
+}
+
+export function resolveRepoPath(relativePath: string): string {
+  const root = getRepoRoot().replace(/\/$/, "");
+  const child = relativePath.replace(/^\//, "");
+  return `${root}/${child}`;
+}

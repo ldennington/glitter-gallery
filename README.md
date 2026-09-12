@@ -70,9 +70,29 @@ Open [http://localhost:3000](http://localhost:3000) to see the site.
 
 ---
 
-## 🧪 Linting & Building
+## 🧪 Linting, Tests & Building
 
 ```bash
 npm run lint    # ESLint
+npm test        # Jest
 npm run build   # Production build
 ```
+
+## ✨ Sparkle Ops (incident → verified PR)
+
+Sparkle Ops is an async incident pipeline powered by the Cursor SDK:
+
+`alert webhook → triage → reproduce → fix → verify → policy → PR`
+
+See [docs/sparkle-ops-demo.md](docs/sparkle-ops-demo.md) for local and cloud
+demo scripts.
+
+Quick start:
+
+```bash
+npm run dev          # Terminal 1
+npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
+```
+
+Open [http://localhost:3000/ops](http://localhost:3000/ops) and click
+**Simulate page**.

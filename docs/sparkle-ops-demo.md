@@ -1,0 +1,57 @@
+# Sparkle Ops demo scripts
+
+## Prerequisites
+
+```bash
+cp .env.example .env
+npm install
+npm run prisma:generate
+npm run db:push
+npm run db:seed
+```
+
+Set `CURSOR_API_KEY` for agent stages. For local PR creation, set `GH_TOKEN`.
+
+## Local demo (recommended for live ~20 min session)
+
+Terminal 1:
+
+```bash
+npm run dev
+```
+
+Terminal 2:
+
+```bash
+npm run ops:worker
+```
+
+Browser: open [http://localhost:3000/ops](http://localhost:3000/ops) and click
+**Simulate page**.
+
+Or curl the webhook:
+
+```bash
+curl -X POST http://localhost:3000/api/ops/alerts \
+  -H "Content-Type: application/json" \
+  -H "X-Ops-Secret: sparkle-ops-dev-secret" \
+  -d '{"alertId":"pd-peak-001","service":"checkout","severity":"critical","summary":"Checkout error rate 12%","labels":{"route":"/api/orders","promo":"PEAK20"}}'
+```
+
+## Cloud demo (interview real path)
+
+```bash
+export SPARKLE_OPS_RUNTIME=cloud
+export SPARKLE_OPS_REPO_URL="https://github.com/ldennington/glitter-gallery"
+npm run ops:worker
+```
+
+Cloud PR stage uses `autoCreatePR: true` and `skipReviewerRequest: true`.
+
+## Checkout bug reproduction (manual)
+
+1. Add items to cart
+2. Go to `/checkout` (PEAK20 pre-filled)
+3. Submit — expect 422 invalid order total
+
+After the fix stage completes, checkout should succeed.
