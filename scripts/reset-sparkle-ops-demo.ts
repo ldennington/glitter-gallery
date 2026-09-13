@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   unlinkSync,
   writeFileSync,
@@ -162,6 +163,34 @@ async function killPid(pid: number): Promise<void> {
   }
 }
 
+function linuxArgvContains(needle: string): number[] {
+  const pids: number[] = [];
+  for (const entry of readdirSync("/proc")) {
+    if (!/^\d+$/.test(entry)) {
+      continue;
+    }
+    const pid = Number(entry);
+    if (pid === process.pid) {
+      continue;
+    }
+    try {
+      const args = readFileSync(`/proc/${pid}/cmdline`, "utf8")
+        .split("\0")
+        .filter(Boolean);
+      if (
+        args.some(
+          (arg) => arg === needle || arg.endsWith(`/${needle}`)
+        )
+      ) {
+        pids.push(pid);
+      }
+    } catch {
+      /* process exited or cmdline unreadable */
+    }
+  }
+  return pids;
+}
+
 function pidsMatching(pattern: string): number[] {
   const output = run("pgrep", ["-f", pattern], { allowFail: true });
   if (!output) {
@@ -171,6 +200,13 @@ function pidsMatching(pattern: string): number[] {
     .split(/\s+/)
     .map((value) => Number(value))
     .filter((pid) => Number.isInteger(pid) && pid > 0 && pid !== process.pid);
+}
+
+function workerPids(): number[] {
+  if (existsSync("/proc/1/cmdline")) {
+    return linuxArgvContains("scripts/ops-worker.ts");
+  }
+  return pidsMatching(WORKER_PATTERN);
 }
 
 function pidsOnPort(port: number): number[] {
@@ -196,7 +232,7 @@ async function stopDemoProcesses(): Promise<void> {
     readPid(DEV_PID_FILE),
     readPid(WORKER_PID_FILE),
     ...pidsOnPort(DEV_PORT),
-    ...pidsMatching(WORKER_PATTERN),
+    ...workerPids(),
   ]);
 
   for (const pid of pids) {
