@@ -136,6 +136,7 @@ Use this exact short title (do not expand it with the fix summary):
 ${title}
 
 Put the incident context, regression test, and fix summary in the PR body.
+Do not request reviewers. The worker will auto-merge this PR after it is opened.
 
 Required JSON artifact shape:
 {

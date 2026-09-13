@@ -49,6 +49,14 @@ npm run ops:worker
 ```
 
 Cloud PR stage uses `autoCreatePR: true` and `skipReviewerRequest: true`.
+After the PR exists, Sparkle Ops enables rebase auto-merge. Policy is the
+review gate; GitHub human review is not required for these PRs.
+
+If branch protection still blocks merge, the worker retries with
+`gh pr merge --admin` unless `SPARKLE_OPS_ADMIN_MERGE=false`. Disable
+auto-merge entirely with `SPARKLE_OPS_AUTO_MERGE=false`.
+
+The repo must allow auto-merge (`Settings → General → Allow auto-merge`).
 
 ## Checkout bug reproduction (manual)
 

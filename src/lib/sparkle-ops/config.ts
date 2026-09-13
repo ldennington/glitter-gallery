@@ -57,6 +57,11 @@ export function maxFixRetries(): number {
   return Number(process.env.SPARKLE_OPS_MAX_FIX_RETRIES ?? 2);
 }
 
+export function autoMergeEnabled(): boolean {
+  const value = process.env.SPARKLE_OPS_AUTO_MERGE?.toLowerCase();
+  return value !== "0" && value !== "false" && value !== "no";
+}
+
 export function resolveRepoPath(relativePath: string): string {
   const root = getRepoRoot().replace(/\/$/, "");
   const child = relativePath.replace(/^\//, "");

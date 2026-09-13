@@ -82,7 +82,7 @@ npm run build   # Production build
 
 Sparkle Ops is an async incident pipeline powered by the Cursor SDK:
 
-`alert webhook → triage → reproduce → fix → verify → policy → PR`
+`alert webhook → triage → reproduce → fix → verify → policy → PR → auto-merge`
 
 Quick start:
 
