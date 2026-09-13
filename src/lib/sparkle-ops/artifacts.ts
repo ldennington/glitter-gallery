@@ -8,29 +8,44 @@ import type {
   VerifyArtifact,
 } from "./types";
 
-function extractJsonBlock(text: string): string {
-  const fenced = text.match(/```json\s*([\s\S]*?)```/i);
-  if (fenced?.[1]) {
-    return fenced[1].trim();
+export function* jsonCandidates(text: string): Generator<string> {
+  const trimmed = text.trim();
+  if (!trimmed) {
+    return;
   }
 
-  const firstBrace = text.indexOf("{");
-  const lastBrace = text.lastIndexOf("}");
+  for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+    const body = match[1]?.trim();
+    if (body) {
+      yield body;
+    }
+  }
+
+  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+    yield trimmed;
+  }
+
+  const firstBrace = trimmed.indexOf("{");
+  const lastBrace = trimmed.lastIndexOf("}");
   if (firstBrace >= 0 && lastBrace > firstBrace) {
-    return text.slice(firstBrace, lastBrace + 1);
+    yield trimmed.slice(firstBrace, lastBrace + 1);
   }
-
-  throw new Error("No JSON artifact found in agent output.");
 }
 
-export function parseArtifact<T>(
-  stage: StageName,
-  resultText: string
-): T {
-  const raw = extractJsonBlock(resultText);
-  const parsed = JSON.parse(raw) as T;
-  validateArtifact(stage, parsed);
-  return parsed;
+export function parseArtifact<T>(stage: StageName, resultText: string): T {
+  let lastError: Error | undefined;
+
+  for (const raw of jsonCandidates(resultText)) {
+    try {
+      const parsed = JSON.parse(raw) as T;
+      validateArtifact(stage, parsed);
+      return parsed;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
+  throw lastError ?? new Error("No JSON artifact found in agent output.");
 }
 
 function validateArtifact(stage: StageName, artifact: unknown): void {

@@ -2,6 +2,7 @@ import type {
   AlertPayload,
   FixArtifact,
   ReproduceArtifact,
+  StageName,
   TriageArtifact,
 } from "./types";
 
@@ -9,6 +10,13 @@ const ARTIFACT_FOOTER = `
 Return your final answer as a single JSON object inside a \`\`\`json code fence.
 Do not include commentary after the JSON block.
 `;
+
+export function jsonResultPrompt(stage: StageName): string {
+  return `The previous turn did not put the ${stage} artifact in your final message.
+
+Reply now with ONLY a \`\`\`json code fence containing the required ${stage} JSON object.
+No plan, no summary, no extra commentary.`;
+}
 
 export function triagePrompt(alert: AlertPayload): string {
   return `You are Sparkle Ops triage (read-only).
