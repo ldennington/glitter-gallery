@@ -87,7 +87,7 @@ Reproduce:
 ${JSON.stringify(reproduce, null, 2)}
 
 Branch: ${branchName}
-Stay on ${branchName} and commit your fix there. Do not create a different branch.
+Commit your fix on the currently checked-out branch. Do not create a different branch.
 If ${reproduce.testPath} is missing on this branch, recreate that failing regression test first, then fix production code.
 Fix the PEAK20 pricing bug so checkout succeeds and the regression test passes.
 Do NOT delete or weaken the regression test.
