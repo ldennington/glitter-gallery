@@ -17,6 +17,7 @@ export interface RunStageOptions {
   startingRef?: string;
   workOnCurrentBranch?: boolean;
   autoCreatePR?: boolean;
+  prTitle?: string;
   readOnly?: boolean;
 }
 
@@ -112,7 +113,7 @@ export async function runStageAgent(
     artifact = {
       ...(typeof artifact === "object" && artifact ? artifact : {}),
       prUrl,
-      title: `Sparkle Ops: ${branchName}`,
+      title: options.prTitle ?? `ops: ${branchName}`,
     };
   }
 
