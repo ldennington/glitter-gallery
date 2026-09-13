@@ -20,9 +20,9 @@ Ops prefers `gh auth login` because partial env tokens can break `gh pr create`.
 npm run ops:demo:reset
 ```
 
-This stops leftover `next dev` / `ops:worker` processes, restores the PEAK20
-pricing bug from `main`, deletes Prisma incidents (and demo orders), re-seeds
-products, then restarts:
+This stops leftover `next dev` / `ops:worker` processes, starts Postgres if
+it is down, restores the PEAK20 pricing bug from `main`, deletes Prisma
+incidents (and demo orders), re-seeds products, then restarts:
 
 ```bash
 npm run dev
