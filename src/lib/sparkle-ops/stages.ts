@@ -1,11 +1,12 @@
 import { execSync } from "node:child_process";
 import {
+  autoMergeEnabled,
   branchNameForIncident,
   getRepoRoot,
   getSparkleOpsRuntime,
   maxFixRetries,
 } from "./config";
-import { execGh, ghAvailable } from "./gh";
+import { enablePrAutoMerge, execGh, ghAvailable } from "./gh";
 import {
   completeStage,
   ensureIncidentBranch,
@@ -86,6 +87,20 @@ async function createLocalPr(
     throw new Error("gh pr create did not return a PR URL.");
   }
   return url;
+}
+
+function finalizePrArtifact(artifact: PrArtifact): PrArtifact {
+  if (!autoMergeEnabled()) {
+    return artifact;
+  }
+
+  const merge = enablePrAutoMerge(artifact.prUrl);
+  return {
+    ...artifact,
+    autoMergeEnabled: merge.autoMergeEnabled,
+    merged: merge.merged,
+    mergeDetail: merge.detail,
+  };
 }
 
 export async function executeStage(
@@ -268,7 +283,7 @@ export async function executeStage(
           autoCreatePR: true,
         });
         await markStageRunningMeta(stageId, run.agentId, run.runId);
-        const artifact = run.artifact as PrArtifact;
+        const artifact = finalizePrArtifact(run.artifact as PrArtifact);
         await completeStage(stageId, artifact);
         await setIncidentPrUrl(incidentId, artifact.prUrl);
         return;
@@ -287,9 +302,9 @@ export async function executeStage(
           fix.summary,
         ].join("\n");
         const prUrl = await createLocalPr(branchName, title, body);
-        const artifact: PrArtifact = { prUrl, title };
+        const artifact = finalizePrArtifact({ prUrl, title });
         await completeStage(stageId, artifact);
-        await setIncidentPrUrl(incidentId, prUrl);
+        await setIncidentPrUrl(incidentId, artifact.prUrl);
       }
       return;
     }

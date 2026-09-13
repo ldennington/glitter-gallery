@@ -70,6 +70,9 @@ export interface PolicyArtifact {
 export interface PrArtifact {
   prUrl: string;
   title: string;
+  autoMergeEnabled?: boolean;
+  merged?: boolean;
+  mergeDetail?: string;
 }
 
 export type StageArtifact =
