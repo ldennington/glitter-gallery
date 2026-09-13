@@ -42,7 +42,10 @@ export function prTitleForIncident(input: {
   service: string;
   labels?: Record<string, string> | null;
 }): string {
-  const promo = input.labels?.promo?.trim();
+  const promo =
+    typeof input.labels?.promo === "string"
+      ? input.labels.promo.trim()
+      : "";
   const subject = promo
     ? `${promo} ${input.service}`
     : `${input.service} ${input.alertId}`;
