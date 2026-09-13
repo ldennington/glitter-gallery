@@ -37,6 +37,18 @@ export function branchNameForIncident(incidentId: string): string {
   return `sparkle-ops/${shortId}`;
 }
 
+export function prTitleForIncident(input: {
+  alertId: string;
+  service: string;
+  labels?: Record<string, string> | null;
+}): string {
+  const promo = input.labels?.promo?.trim();
+  const subject = promo
+    ? `${promo} ${input.service}`
+    : `${input.service} ${input.alertId}`;
+  return `ops: ${subject}`;
+}
+
 export function workerPollMs(): number {
   return Number(process.env.SPARKLE_OPS_POLL_MS ?? 3000);
 }

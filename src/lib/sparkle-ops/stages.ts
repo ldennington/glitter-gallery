@@ -5,6 +5,7 @@ import {
   getRepoRoot,
   getSparkleOpsRuntime,
   maxFixRetries,
+  prTitleForIncident,
 } from "./config";
 import { enablePrAutoMerge, execGh, ghAvailable } from "./gh";
 import {
@@ -273,14 +274,17 @@ export async function executeStage(
         throw new Error("Fix artifact missing.");
       }
 
+      const title = prTitleForIncident(incident);
+
       if (getSparkleOpsRuntime() === "cloud") {
         const run = await runStageAgent({
           stage,
-          prompt: prPrompt(branchName, fix, true),
+          prompt: prPrompt(branchName, fix, true, title),
           incidentId,
           startingRef: branchName,
           workOnCurrentBranch: true,
           autoCreatePR: true,
+          prTitle: title,
         });
         await markStageRunningMeta(stageId, run.agentId, run.runId);
         const artifact = finalizePrArtifact(run.artifact as PrArtifact);
@@ -291,7 +295,6 @@ export async function executeStage(
 
       if (getSparkleOpsRuntime() === "local") {
         checkoutBranch(branchName);
-        const title = `Sparkle Ops: ${fix.summary}`;
         const body = [
           "## Sparkle Ops incident fix",
           "",
