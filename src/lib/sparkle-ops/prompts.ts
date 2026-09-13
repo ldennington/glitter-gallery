@@ -122,7 +122,8 @@ ${ARTIFACT_FOOTER}`;
 export function prPrompt(
   branchName: string,
   fix: FixArtifact,
-  verifyPassed: boolean
+  verifyPassed: boolean,
+  title: string
 ): string {
   return `You are Sparkle Ops PR stage.
 
@@ -130,13 +131,16 @@ Branch: ${branchName}
 Fix summary: ${fix.summary}
 Verify passed: ${verifyPassed}
 
-Open a pull request for this branch with a clear title and body referencing
-the checkout incident and regression test.
+Open a pull request for this branch.
+Use this exact short title (do not expand it with the fix summary):
+${title}
+
+Put the incident context, regression test, and fix summary in the PR body.
 
 Required JSON artifact shape:
 {
   "prUrl": "https://github.com/org/repo/pull/123",
-  "title": "Fix PEAK20 checkout pricing bug"
+  "title": "${title}"
 }
 ${ARTIFACT_FOOTER}`;
 }
