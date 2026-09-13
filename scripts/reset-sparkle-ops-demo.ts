@@ -52,19 +52,51 @@ function warn(message: string): void {
 function run(
   command: string,
   args: string[],
-  options?: { allowFail?: boolean }
+  options?: { allowFail?: boolean; inherit?: boolean }
 ): string {
   try {
-    return execFileSync(command, args, {
+    const output = execFileSync(command, args, {
       cwd: ROOT,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }).trim();
+      stdio: options?.inherit ? "inherit" : ["ignore", "pipe", "pipe"],
+    });
+    if (options?.inherit || output == null) {
+      return "";
+    }
+    return String(output).trim();
   } catch (error) {
     if (options?.allowFail) {
       return "";
     }
     throw error;
+  }
+}
+
+function postgresReady(): boolean {
+  const output = run("pg_isready", ["-h", "127.0.0.1", "-p", "5432"], {
+    allowFail: true,
+  });
+  return output.includes("accepting");
+}
+
+function ensurePostgres(): void {
+  if (postgresReady()) {
+    log("PostgreSQL is accepting connections.");
+    return;
+  }
+
+  log("PostgreSQL is down; trying to start it…");
+  run("docker", ["start", "glitter-gallery-server"], { allowFail: true });
+  run("pg_ctlcluster", ["16", "main", "start"], { allowFail: true });
+  run("sudo", ["pg_ctlcluster", "16", "main", "start"], { allowFail: true });
+
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !postgresReady()) {
+    execFileSync("sleep", ["1"]);
+  }
+
+  if (!postgresReady()) {
+    warn("PostgreSQL still down. Start Docker Postgres or pg_ctlcluster.");
   }
 }
 
@@ -249,7 +281,7 @@ async function resetDatabase(keepOrders: boolean): Promise<void> {
   }
 
   log("Re-seeding products…");
-  run("npm", ["run", "db:seed"]);
+  run("npm", ["run", "db:seed"], { inherit: true });
 }
 
 function printEnvHints(): void {
@@ -326,12 +358,13 @@ Options:
 
 The script:
   1. Stops leftover next dev / ops worker processes
-  2. Checks out main if you are on a sparkle-ops/* branch
-  3. Restores the PEAK20 pricing bug and removes leftover
+  2. Starts Postgres if it is down (Docker or pg_ctlcluster)
+  3. Checks out main if you are on a sparkle-ops/* branch
+  4. Restores the PEAK20 pricing bug and removes leftover
      regression tests from the last run
-  4. Deletes incidents (and stages) from Prisma
-  5. Deletes demo orders, then re-seeds products
-  6. Restarts npm run dev and npm run ops:worker
+  5. Deletes incidents (and stages) from Prisma
+  6. Deletes demo orders, then re-seeds products
+  7. Restarts npm run dev and npm run ops:worker
 `);
 }
 
@@ -344,6 +377,7 @@ async function main(): Promise<void> {
 
   ensureStateDir();
   await stopDemoProcesses();
+  ensurePostgres();
 
   if (!options.skipGit) {
     restoreGitForDemo();
