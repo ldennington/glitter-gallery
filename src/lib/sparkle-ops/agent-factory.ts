@@ -60,7 +60,7 @@ export async function runStageAgent(
           apiKey,
           model,
           cloud: cloudBase,
-          mode: "agent",
+          mode: options.readOnly ? "plan" : "agent",
         }
       : {
           apiKey,
