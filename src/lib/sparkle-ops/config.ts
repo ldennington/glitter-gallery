@@ -45,10 +45,6 @@ export function maxFixRetries(): number {
   return Number(process.env.SPARKLE_OPS_MAX_FIX_RETRIES ?? 2);
 }
 
-export function ghAvailable(): boolean {
-  return Boolean(process.env.GH_TOKEN || process.env.GITHUB_TOKEN);
-}
-
 export function resolveRepoPath(relativePath: string): string {
   const root = getRepoRoot().replace(/\/$/, "");
   const child = relativePath.replace(/^\//, "");

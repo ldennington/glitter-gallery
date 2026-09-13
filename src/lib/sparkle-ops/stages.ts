@@ -3,9 +3,9 @@ import {
   branchNameForIncident,
   getRepoRoot,
   getSparkleOpsRuntime,
-  ghAvailable,
   maxFixRetries,
 } from "./config";
+import { execGh, ghAvailable } from "./gh";
 import {
   completeStage,
   ensureIncidentBranch,
@@ -65,9 +65,20 @@ async function createLocalPr(
     stdio: "pipe",
   });
 
-  const output = execSync(
-    `gh pr create --base main --head ${branchName} --title ${JSON.stringify(title)} --body ${JSON.stringify(body)}`,
-    { cwd: getRepoRoot(), encoding: "utf8" }
+  const output = execGh(
+    [
+      "pr",
+      "create",
+      "--base",
+      "main",
+      "--head",
+      branchName,
+      "--title",
+      title,
+      "--body",
+      body,
+    ],
+    { cwd: getRepoRoot() }
   );
 
   const url = output.trim().split("\n").pop()?.trim();

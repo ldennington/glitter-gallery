@@ -10,7 +10,9 @@ npm run db:push
 npm run db:seed
 ```
 
-Set `CURSOR_API_KEY` for agent stages. For local PR creation, set `GH_TOKEN`.
+Set `CURSOR_API_KEY` for agent stages. For local PR creation, run `gh auth login`
+(or set `GH_TOKEN` with full repo GraphQL access). If both are configured, Sparkle
+Ops prefers `gh auth login` because partial env tokens can break `gh pr create`.
 
 ## Local demo (recommended for live ~20 min session)
 
