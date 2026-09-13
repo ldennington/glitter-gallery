@@ -14,6 +14,29 @@ Set `CURSOR_API_KEY` for agent stages. For local PR creation, run `gh auth login
 (or set `GH_TOKEN` with full repo GraphQL access). If both are configured, Sparkle
 Ops prefers `gh auth login` because partial env tokens can break `gh pr create`.
 
+## Reset between demos
+
+```bash
+npm run ops:demo:reset
+```
+
+This stops leftover `next dev` / `ops:worker` processes, restores the PEAK20
+pricing bug from `main`, deletes Prisma incidents (and demo orders), re-seeds
+products, then restarts:
+
+```bash
+npm run dev
+npm run ops:worker
+```
+
+Logs and pid files live in `.sparkle-ops/`. Useful flags:
+
+```bash
+npm run ops:demo:reset -- --skip-restart   # clean only
+npm run ops:demo:reset -- --skip-git       # keep current branch/files
+npm run ops:demo:reset -- --keep-orders    # keep checkout orders
+```
+
 ## Local demo (recommended for live ~20 min session)
 
 Terminal 1:
