@@ -141,10 +141,8 @@ export function ensureRemoteBranchFromMain(branch: string): boolean {
       ]);
       console.log(`[sparkle-ops] created remote branch ${branch}`);
       return true;
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : String(error);
-      if (/already exists|Reference already exists|422/i.test(message)) {
+    } catch {
+      if (remoteBranchExists(branch)) {
         return true;
       }
     }
