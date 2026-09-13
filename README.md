@@ -87,6 +87,8 @@ Sparkle Ops is an async incident pipeline powered by the Cursor SDK:
 Quick start:
 
 ```bash
+npm run ops:demo:reset   # clean DB/git leftovers and restart processes
+# or start them yourself:
 npm run dev          # Terminal 1
 npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
 ```
