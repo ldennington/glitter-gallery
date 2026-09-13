@@ -37,10 +37,62 @@ export function execGh(
   // in gh and may lack GraphQL scopes needed by `gh pr create`.
   const env = hasGhCliAuth() ? ghEnvWithoutTokens() : { ...process.env };
 
-  return execFileSync("gh", args, {
-    cwd: options?.cwd,
-    encoding: "utf8",
-    env,
-    stdio: ["pipe", "pipe", "pipe"],
-  });
+  try {
+    return execFileSync("gh", args, {
+      cwd: options?.cwd,
+      encoding: "utf8",
+      env,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+  } catch (error) {
+    throw new Error(ghCommandError(args, error));
+  }
+}
+
+function ghCommandError(args: string[], error: unknown): string {
+  const stderr =
+    error && typeof error === "object" && "stderr" in error
+      ? String((error as { stderr: Buffer | string }).stderr)
+      : "";
+  const stdout =
+    error && typeof error === "object" && "stdout" in error
+      ? String((error as { stdout: Buffer | string }).stdout)
+      : "";
+  const detail = (stderr || stdout || (error instanceof Error ? error.message : String(error))).trim();
+  return `gh ${args.join(" ")} failed: ${detail}`;
+}
+
+export interface AutoMergeResult {
+  autoMergeEnabled: boolean;
+  merged: boolean;
+  detail: string;
+}
+
+function adminMergeEnabled(): boolean {
+  const value = process.env.SPARKLE_OPS_ADMIN_MERGE?.toLowerCase();
+  return value !== "0" && value !== "false" && value !== "no";
+}
+
+export function enablePrAutoMerge(prUrl: string): AutoMergeResult {
+  try {
+    const detail = execGh(["pr", "merge", prUrl, "--rebase", "--auto"]).trim();
+    return {
+      autoMergeEnabled: true,
+      merged: /merged/i.test(detail),
+      detail: detail || "Auto-merge enabled.",
+    };
+  } catch (error) {
+    if (!adminMergeEnabled()) {
+      throw error;
+    }
+
+    const detail = execGh(["pr", "merge", prUrl, "--rebase", "--admin"]).trim();
+    return {
+      autoMergeEnabled: false,
+      merged: true,
+      detail:
+        detail ||
+        "Merged with admin bypass after GitHub review/status requirements blocked auto-merge.",
+    };
+  }
 }

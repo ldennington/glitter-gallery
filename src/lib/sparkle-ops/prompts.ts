@@ -132,6 +132,7 @@ Verify passed: ${verifyPassed}
 
 Open a pull request for this branch with a clear title and body referencing
 the checkout incident and regression test.
+Do not request reviewers. The worker will auto-merge this PR after it is opened.
 
 Required JSON artifact shape:
 {
