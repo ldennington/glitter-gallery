@@ -6,7 +6,7 @@
 
 An e-commerce storefront for hand-mixed, ethically sourced glitter. 🦄
 
-Built with 
+Built with
 [Next.js](https://nextjs.org), [Prisma](https://www.prisma.io/), and PostgreSQL.
 
 ---
