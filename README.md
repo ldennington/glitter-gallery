@@ -6,7 +6,7 @@
 
 An e-commerce storefront for hand-mixed, ethically sourced glitter. 🦄
 
-Built with 
+Built with
 [Next.js](https://nextjs.org), [Prisma](https://www.prisma.io/), and PostgreSQL.
 
 ---
@@ -83,9 +83,6 @@ npm run build   # Production build
 Sparkle Ops is an async incident pipeline powered by the Cursor SDK:
 
 `alert webhook → triage → reproduce → fix → verify → policy → PR`
-
-See [docs/sparkle-ops-demo.md](docs/sparkle-ops-demo.md) for local and cloud
-demo scripts.
 
 Quick start:
 
