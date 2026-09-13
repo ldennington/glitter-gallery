@@ -7,7 +7,12 @@ import {
   maxFixRetries,
   prTitleForIncident,
 } from "./config";
-import { enablePrAutoMerge, execGh, ghAvailable } from "./gh";
+import {
+  enablePrAutoMerge,
+  ensureRemoteBranchFromMain,
+  execGh,
+  ghAvailable,
+} from "./gh";
 import {
   completeStage,
   ensureIncidentBranch,
@@ -90,6 +95,33 @@ async function createLocalPr(
   return url;
 }
 
+function gitWriteOptions(branchName: string): {
+  startingRef: string;
+  workOnCurrentBranch: boolean;
+} {
+  if (getSparkleOpsRuntime() !== "cloud") {
+    return { startingRef: branchName, workOnCurrentBranch: true };
+  }
+
+  if (ensureRemoteBranchFromMain(branchName)) {
+    return { startingRef: branchName, workOnCurrentBranch: true };
+  }
+
+  console.warn(
+    `[sparkle-ops] remote branch ${branchName} is missing; starting cloud agent from main`
+  );
+  return { startingRef: "main", workOnCurrentBranch: false };
+}
+
+async function persistRunBranch(
+  incidentId: string,
+  gitBranch: string | undefined
+): Promise<void> {
+  if (gitBranch) {
+    await setIncidentBranch(incidentId, gitBranch);
+  }
+}
+
 function finalizePrArtifact(artifact: PrArtifact): PrArtifact {
   if (!autoMergeEnabled()) {
     return artifact;
@@ -144,12 +176,17 @@ export async function executeStage(
         throw new Error("Triage artifact missing.");
       }
 
+      const branchName = await ensureIncidentBranch(incidentId);
+      const git = gitWriteOptions(branchName);
       const run = await runStageAgent({
         stage,
         prompt: reproducePrompt(alert, triage),
         incidentId,
+        startingRef: git.startingRef,
+        workOnCurrentBranch: git.workOnCurrentBranch,
       });
       await markStageRunningMeta(stageId, run.agentId, run.runId);
+      await persistRunBranch(incidentId, run.gitBranch);
       await completeStage(stageId, run.artifact);
       return;
     }
@@ -180,6 +217,7 @@ export async function executeStage(
           ? JSON.stringify(verifyStage.artifactJson)
           : undefined;
 
+      const git = gitWriteOptions(branchName);
       const run = await runStageAgent({
         stage,
         prompt: fixPrompt(
@@ -190,12 +228,12 @@ export async function executeStage(
           verifyLogs
         ),
         incidentId,
-        startingRef: branchName,
-        workOnCurrentBranch: true,
+        startingRef: git.startingRef,
+        workOnCurrentBranch: git.workOnCurrentBranch,
       });
       await markStageRunningMeta(stageId, run.agentId, run.runId);
       const artifact = run.artifact as FixArtifact;
-      await setIncidentBranch(incidentId, artifact.branch);
+      await persistRunBranch(incidentId, run.gitBranch ?? artifact.branch);
       await completeStage(stageId, artifact);
       return;
     }
@@ -277,12 +315,13 @@ export async function executeStage(
       const title = prTitleForIncident(incident);
 
       if (getSparkleOpsRuntime() === "cloud") {
+        const git = gitWriteOptions(branchName);
         const run = await runStageAgent({
           stage,
           prompt: prPrompt(branchName, fix, true, title),
           incidentId,
-          startingRef: branchName,
-          workOnCurrentBranch: true,
+          startingRef: git.startingRef,
+          workOnCurrentBranch: git.workOnCurrentBranch,
           autoCreatePR: true,
           prTitle: title,
         });

@@ -16,6 +16,19 @@ export function getRepoUrl(): string {
   );
 }
 
+export function parseGithubRepoSlug(url: string): string {
+  const cleaned = url.trim().replace(/\.git$/, "").replace(/\/$/, "");
+  const match = cleaned.match(/github\.com[/:]([^/]+\/[^/]+)$/i);
+  if (!match?.[1]) {
+    throw new Error(`Cannot parse GitHub owner/repo from ${url}`);
+  }
+  return match[1];
+}
+
+export function githubRepoSlug(): string {
+  return parseGithubRepoSlug(getRepoUrl());
+}
+
 export function getCursorApiKey(): string {
   const key = process.env.CURSOR_API_KEY?.trim();
   if (!key) {
