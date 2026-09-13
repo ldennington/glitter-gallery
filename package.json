@@ -10,6 +10,7 @@
     "test": "jest",
     "ops:worker": "tsx scripts/ops-worker.ts",
     "ops:worker:once": "tsx scripts/ops-worker.ts --once",
+    "ops:demo:reset": "tsx scripts/reset-sparkle-ops-demo.ts",
     "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
