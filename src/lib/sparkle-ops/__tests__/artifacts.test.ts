@@ -1,3 +1,4 @@
+import { parseGithubRepoSlug } from "../config";
 import { parseArtifact } from "../artifacts";
 
 describe("parseArtifact", () => {
@@ -21,5 +22,13 @@ describe("parseArtifact", () => {
     expect(() => parseArtifact("triage", "Created a plan for the incident.")).toThrow(
       "No JSON artifact found in agent output."
     );
+  });
+});
+
+describe("parseGithubRepoSlug", () => {
+  it("parses https github urls", () => {
+    expect(
+      parseGithubRepoSlug("https://github.com/ldennington/glitter-gallery.git")
+    ).toBe("ldennington/glitter-gallery");
   });
 });
