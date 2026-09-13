@@ -21,8 +21,9 @@ npm run ops:demo:reset
 ```
 
 This stops leftover `next dev` / `ops:worker` processes, starts Postgres if
-it is down, restores the PEAK20 pricing bug from `main`, deletes Prisma
-incidents (and demo orders), re-seeds products, then restarts:
+it is down, drops Sparkle Ops PEAK20 fix commit(s) from the tip of `main`
+(then force-pushes), deletes Prisma incidents (and demo orders), re-seeds
+products, then restarts:
 
 ```bash
 npm run dev
@@ -35,6 +36,8 @@ Logs and pid files live in `.sparkle-ops/`. Useful flags:
 npm run ops:demo:reset -- --skip-restart   # clean only
 npm run ops:demo:reset -- --skip-git       # keep current branch/files
 npm run ops:demo:reset -- --keep-orders    # keep checkout orders
+npm run ops:demo:reset -- --skip-push      # drop locally, do not push
+npm run ops:demo:reset -- --dry-run        # show commits that would drop
 ```
 
 ## Local demo (recommended for live ~20 min session)
