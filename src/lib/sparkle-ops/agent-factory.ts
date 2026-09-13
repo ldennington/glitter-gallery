@@ -27,6 +27,7 @@ export interface RunStageResult {
   runId: string;
   resultText: string;
   artifact: unknown;
+  gitBranch?: string;
 }
 
 export async function runStageAgent(
@@ -91,7 +92,8 @@ export async function runStageAgent(
 
   let finalText = result.result || resultText;
   let artifact: unknown = null;
-  const prUrl = result.git?.branches?.find((branch) => branch.prUrl)?.prUrl;
+  let gitInfo = result.git;
+  const prUrl = gitInfo?.branches?.find((branch) => branch.prUrl)?.prUrl;
 
   if (options.stage !== "verify") {
     try {
@@ -116,8 +118,19 @@ export async function runStageAgent(
         }
         finalText = followResult.result || finalText;
         artifact = parseArtifact(options.stage, finalText);
+        gitInfo = followResult.git ?? gitInfo;
       }
     }
+  }
+
+  const gitBranch = gitInfo?.branches?.find((branch) => branch.branch)?.branch;
+  if (
+    options.stage === "fix" &&
+    gitBranch &&
+    artifact &&
+    typeof artifact === "object"
+  ) {
+    artifact = { ...artifact, branch: gitBranch };
   }
 
   if (options.autoCreatePR && prUrl) {
@@ -133,6 +146,7 @@ export async function runStageAgent(
     runId: run.id,
     resultText: finalText,
     artifact,
+    gitBranch,
   };
 }
 
