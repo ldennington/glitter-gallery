@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const ROOT = process.cwd();
+const ROOT = process.env.SPARKLE_OPS_REPO_ROOT ?? process.cwd();
 const STATE_DIR = join(ROOT, ".sparkle-ops");
 const DEV_PID_FILE = join(STATE_DIR, "dev.pid");
 const WORKER_PID_FILE = join(STATE_DIR, "worker.pid");
@@ -31,6 +31,10 @@ interface ResetOptions {
   skipGit: boolean;
   skipRestart: boolean;
   keepOrders: boolean;
+  skipDb: boolean;
+  skipPush: boolean;
+  dryRun: boolean;
+  gitOnly: boolean;
 }
 
 function parseArgs(argv: string[]): ResetOptions {
@@ -39,6 +43,10 @@ function parseArgs(argv: string[]): ResetOptions {
     skipGit: argv.includes("--skip-git"),
     skipRestart: argv.includes("--skip-restart"),
     keepOrders: argv.includes("--keep-orders"),
+    skipDb: argv.includes("--skip-db"),
+    skipPush: argv.includes("--skip-push"),
+    dryRun: argv.includes("--dry-run"),
+    gitOnly: argv.includes("--git-only"),
   };
 }
 
@@ -247,12 +255,13 @@ function git(args: string[], allowFail = false): string {
   return run("git", args, { allowFail });
 }
 
-function restoreGitForDemo(): void {
+function restoreGitForDemo(options: ResetOptions): void {
   log("Restoring git state for a clean demo…");
-  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  let branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
   if (branch.startsWith("sparkle-ops/")) {
     log(`Leaving ${branch} for ${DEFAULT_BRANCH}`);
-    git(["checkout", DEFAULT_BRANCH]);
+    git(["checkout", "-f", DEFAULT_BRANCH]);
+    branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
   }
 
   const localOpsBranches = git(["branch", "--list", "sparkle-ops/*"])
@@ -265,24 +274,109 @@ function restoreGitForDemo(): void {
     git(["branch", "-D", name], true);
   }
 
-  const pricingFromMain = git(
-    ["show", `${DEFAULT_BRANCH}:${PRICING_FILE}`],
-    true
-  );
-  if (pricingFromMain) {
-    const body = pricingFromMain.endsWith("\n")
-      ? pricingFromMain
-      : `${pricingFromMain}\n`;
-    writeFileSync(join(ROOT, PRICING_FILE), body, "utf8");
-    log(`Restored ${PRICING_FILE} from ${DEFAULT_BRANCH}`);
+  if (branch === DEFAULT_BRANCH) {
+    dropPeak20FixCommits(options);
+  } else {
+    log(
+      `On ${branch}; skip dropping PEAK20 commits (only on ${DEFAULT_BRANCH}).`
+    );
   }
 
   if (existsSync(join(ROOT, PEAK_TEST))) {
-    const onMain = git(["ls-tree", DEFAULT_BRANCH, PEAK_TEST], true);
-    if (!onMain) {
+    const onHead = git(["ls-files", PEAK_TEST]);
+    if (!onHead) {
       unlinkSync(join(ROOT, PEAK_TEST));
       log(`Removed leftover ${PEAK_TEST}`);
     }
+  }
+}
+
+function commitSubject(hash: string): string {
+  return git(["log", "-1", "--format=%s", hash]);
+}
+
+function commitFiles(hash: string): string[] {
+  return git(["diff-tree", "--no-commit-id", "--name-only", "-r", hash])
+    .split("\n")
+    .filter(Boolean);
+}
+
+function isPeak20FixCommit(hash: string): boolean {
+  const subject = commitSubject(hash);
+  if (/^ops:/i.test(subject)) {
+    return true;
+  }
+
+  const files = commitFiles(hash);
+  if (files.includes(PEAK_TEST)) {
+    return true;
+  }
+
+  return /peak20/i.test(subject) && files.includes(PRICING_FILE);
+}
+
+function tipPeak20FixCommits(): string[] {
+  const hashes = git(["rev-list", "--first-parent", "HEAD"])
+    .split("\n")
+    .filter(Boolean);
+  const drop: string[] = [];
+  for (const hash of hashes) {
+    if (!isPeak20FixCommit(hash)) {
+      break;
+    }
+    drop.push(hash);
+  }
+  return drop;
+}
+
+function dropPeak20FixCommits(options: ResetOptions): void {
+  git(["fetch", "origin", DEFAULT_BRANCH], true);
+  git(["merge", "--ff-only", `origin/${DEFAULT_BRANCH}`], true);
+
+  const drop = tipPeak20FixCommits();
+  if (drop.length === 0) {
+    log("No PEAK20 fix commits to drop.");
+    return;
+  }
+
+  for (const hash of drop) {
+    log(`Tip fix ${hash.slice(0, 7)} ${commitSubject(hash)}`);
+  }
+
+  if (options.dryRun) {
+    log("Dry run: leaving commits in place.");
+    return;
+  }
+
+  const dirty = git(["status", "--porcelain"]);
+  if (dirty) {
+    warn("Working tree is dirty; not dropping PEAK20 commits.");
+    return;
+  }
+
+  const oldest = drop[drop.length - 1];
+  const parent = git(["rev-parse", `${oldest}^`]);
+  log(
+    `Dropping ${drop.length} Sparkle Ops commit(s); resetting to ${parent.slice(0, 7)}.`
+  );
+  git(["reset", "--hard", parent]);
+
+  if (options.skipPush) {
+    log("Skip push requested; origin still has the dropped commit(s).");
+    return;
+  }
+
+  log(`Force-pushing ${DEFAULT_BRANCH} with --force-with-lease…`);
+  try {
+    execFileSync(
+      "git",
+      ["push", "--force-with-lease", "origin", DEFAULT_BRANCH],
+      { cwd: ROOT, stdio: "inherit" }
+    );
+  } catch {
+    warn(
+      `Could not push ${DEFAULT_BRANCH}. Run: git push --force-with-lease origin ${DEFAULT_BRANCH}`
+    );
   }
 }
 
@@ -389,6 +483,10 @@ Usage:
 Options:
   --skip-git       Leave the current git branch and files alone
   --skip-restart   Clean data only; do not start dev or worker
+  --skip-db        Skip Prisma incident/order cleanup and seed
+  --skip-push      Drop local commits but do not force-push main
+  --dry-run        Print PEAK20 commits that would be dropped
+  --git-only       Only restore git (no process/DB/restart)
   --keep-orders    Keep existing checkout orders
   -h, --help       Show this help
 
@@ -396,8 +494,8 @@ The script:
   1. Stops leftover next dev / ops worker processes
   2. Starts Postgres if it is down (Docker or pg_ctlcluster)
   3. Checks out main if you are on a sparkle-ops/* branch
-  4. Restores the PEAK20 pricing bug and removes leftover
-     regression tests from the last run
+  4. Drops tip-of-main Sparkle Ops PEAK20 fix commit(s)
+     (ops: … / peak test) and force-pushes main
   5. Deletes incidents (and stages) from Prisma
   6. Deletes demo orders, then re-seeds products
   7. Restarts npm run dev and npm run ops:worker
@@ -411,15 +509,22 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (options.gitOnly) {
+    restoreGitForDemo(options);
+    return;
+  }
+
   ensureStateDir();
   await stopDemoProcesses();
   ensurePostgres();
 
   if (!options.skipGit) {
-    restoreGitForDemo();
+    restoreGitForDemo(options);
   }
 
-  await resetDatabase(options.keepOrders);
+  if (!options.skipDb) {
+    await resetDatabase(options.keepOrders);
+  }
   printEnvHints();
 
   if (options.skipRestart) {
