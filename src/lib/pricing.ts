@@ -8,7 +8,7 @@ const PEAK_DISCOUNT_RATE = 0.2;
 
 /**
  * Calculate order total with optional peak-season promo.
- * BUG: PEAK20 discount is applied per line AND again on subtotal.
+ * PEAK20 applies a single 20% discount on the cart subtotal.
  */
 export function calculateOrderTotal(
   lines: OrderLineInput[],
@@ -23,16 +23,7 @@ export function calculateOrderTotal(
     return roundMoney(subtotal);
   }
 
-  const perLineDiscount = lines.reduce((sum, line) => {
-    const lineTotal = line.price * line.quantity;
-    return sum + lineTotal * PEAK_DISCOUNT_RATE;
-  }, 0);
-
-  const subtotalDiscount = subtotal * PEAK_DISCOUNT_RATE;
-  // BUG: peak promo also applies a misconfigured 60% fleetwide stack on top.
-  const stackingError = subtotal * 0.6;
-  const total = subtotal - perLineDiscount - subtotalDiscount - stackingError;
-
+  const total = subtotal * (1 - PEAK_DISCOUNT_RATE);
   return roundMoney(total);
 }
 
