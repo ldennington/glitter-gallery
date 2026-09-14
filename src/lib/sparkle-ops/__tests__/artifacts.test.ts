@@ -1,5 +1,6 @@
 import { parseGithubRepoSlug } from "../config";
 import { parseArtifact } from "../artifacts";
+import { sortStagesByPipeline, STAGE_ORDER } from "../types";
 
 describe("parseArtifact", () => {
   it("reads a fenced json block", () => {
@@ -30,5 +31,14 @@ describe("parseGithubRepoSlug", () => {
     expect(
       parseGithubRepoSlug("https://github.com/ldennington/glitter-gallery.git")
     ).toBe("ldennington/glitter-gallery");
+  });
+});
+
+describe("sortStagesByPipeline", () => {
+  it("puts triage first even when it was created last", () => {
+    const reversed = [...STAGE_ORDER].reverse().map((stage) => ({ stage }));
+    expect(sortStagesByPipeline(reversed).map((row) => row.stage)).toEqual([
+      ...STAGE_ORDER,
+    ]);
   });
 });

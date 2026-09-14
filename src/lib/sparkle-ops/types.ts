@@ -9,6 +9,14 @@ export const STAGE_ORDER = [
 
 export type StageName = (typeof STAGE_ORDER)[number];
 
+export function sortStagesByPipeline<T extends { stage: StageName }>(
+  stages: T[]
+): T[] {
+  return [...stages].sort(
+    (a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage)
+  );
+}
+
 export type StageStatus =
   | "queued"
   | "running"

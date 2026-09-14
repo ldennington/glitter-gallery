@@ -55,7 +55,7 @@ npm run ops:worker
 ```
 
 Browser: open [http://localhost:3000/ops](http://localhost:3000/ops) and click
-**Simulate page**.
+**Simulate incident**.
 
 Or curl the webhook:
 
