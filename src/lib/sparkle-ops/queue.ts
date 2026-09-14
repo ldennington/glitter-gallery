@@ -1,15 +1,16 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { branchNameForIncident } from "./config";
-import type {
-  AlertPayload,
-  IncidentStatus,
-  IncidentView,
-  StageName,
-  StageStatus,
-  StageView,
+import {
+  STAGE_ORDER,
+  sortStagesByPipeline,
+  type AlertPayload,
+  type IncidentStatus,
+  type IncidentView,
+  type StageName,
+  type StageStatus,
+  type StageView,
 } from "./types";
-import { STAGE_ORDER } from "./types";
 
 function toStageView(stage: {
   id: string;
@@ -63,7 +64,7 @@ function toIncidentView(incident: {
     prUrl: incident.prUrl,
     createdAt: incident.createdAt.toISOString(),
     updatedAt: incident.updatedAt.toISOString(),
-    stages: incident.stages.map(toStageView),
+    stages: sortStagesByPipeline(incident.stages.map(toStageView)),
   };
 }
 

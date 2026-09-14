@@ -94,4 +94,4 @@ npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
 ```
 
 Open [http://localhost:3000/ops](http://localhost:3000/ops) and click
-**Simulate page**.
+**Simulate incident**.

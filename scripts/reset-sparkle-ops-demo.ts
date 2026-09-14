@@ -538,7 +538,7 @@ async function main(): Promise<void> {
 
   log("Demo is ready.");
   log(`Ops console: http://localhost:${DEV_PORT}/ops`);
-  log("Click Simulate page once both processes are healthy.");
+  log("Click Simulate incident once both processes are healthy.");
 }
 
 main().catch((error) => {

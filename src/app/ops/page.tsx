@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { IncidentView } from "@/lib/sparkle-ops/types";
+import {
+  sortStagesByPipeline,
+  type IncidentView,
+} from "@/lib/sparkle-ops/types";
 
 const DEMO_ALERT = {
   alertId: `pd-peak-${Date.now()}`,
@@ -66,7 +69,7 @@ export default function OpsPage() {
     };
   }, []);
 
-  async function simulatePage() {
+  async function simulateIncident() {
     setSimulating(true);
     setError(null);
     try {
@@ -107,15 +110,12 @@ export default function OpsPage() {
       <div className="flex flex-wrap gap-3 items-center">
         <button
           type="button"
-          onClick={simulatePage}
+          onClick={simulateIncident}
           disabled={simulating}
           className="rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-5 py-2 font-medium disabled:opacity-60"
         >
-          {simulating ? "Paging on-call…" : "Simulate page"}
+          {simulating ? "Paging on-call…" : "Simulate incident"}
         </button>
-        <code className="text-xs bg-purple-50 dark:bg-slate-800 px-3 py-2 rounded-lg">
-          npm run ops:worker
-        </code>
       </div>
 
       {error && (
@@ -126,7 +126,7 @@ export default function OpsPage() {
         <p className="text-purple-600 dark:text-purple-300">Loading…</p>
       ) : incidents.length === 0 ? (
         <p className="text-purple-600 dark:text-purple-300">
-          No incidents yet. Click Simulate page to enqueue one.
+          No incidents yet. Click Simulate incident to enqueue one.
         </p>
       ) : (
         <div className="space-y-6">
@@ -169,7 +169,7 @@ export default function OpsPage() {
               )}
 
               <ol className="mt-4 space-y-3">
-                {incident.stages.map((stage) => (
+                {sortStagesByPipeline(incident.stages).map((stage) => (
                   <li
                     key={stage.id}
                     className="rounded-xl border border-purple-50 dark:border-slate-800 px-4 py-3"
