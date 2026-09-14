@@ -27,8 +27,11 @@ products, then restarts:
 
 ```bash
 npm run dev
-npm run ops:worker
+SPARKLE_OPS_RUNTIME=cloud SPARKLE_OPS_REPO_URL=… npm run ops:worker
 ```
+
+The reset script injects `SPARKLE_OPS_RUNTIME=cloud` (and the GitHub repo URL)
+so the worker uses cloud agents, not local ones.
 
 Logs and pid files live in `.sparkle-ops/`. Useful flags:
 
@@ -40,7 +43,7 @@ npm run ops:demo:reset -- --skip-push      # drop locally, do not push
 npm run ops:demo:reset -- --dry-run        # show commits that would drop
 ```
 
-## Local demo (recommended for live ~20 min session)
+## Live demo (~20 min session)
 
 Terminal 1:
 
@@ -51,6 +54,8 @@ npm run dev
 Terminal 2:
 
 ```bash
+export SPARKLE_OPS_RUNTIME=cloud
+export SPARKLE_OPS_REPO_URL="https://github.com/ldennington/glitter-gallery"
 npm run ops:worker
 ```
 
@@ -64,14 +69,6 @@ curl -X POST http://localhost:3000/api/ops/alerts \
   -H "Content-Type: application/json" \
   -H "X-Ops-Secret: sparkle-ops-dev-secret" \
   -d '{"alertId":"pd-peak-001","service":"checkout","severity":"critical","summary":"Checkout error rate 12%","labels":{"route":"/api/orders","promo":"PEAK20"}}'
-```
-
-## Cloud demo (interview real path)
-
-```bash
-export SPARKLE_OPS_RUNTIME=cloud
-export SPARKLE_OPS_REPO_URL="https://github.com/ldennington/glitter-gallery"
-npm run ops:worker
 ```
 
 Cloud PR stage uses `autoCreatePR: true` and `skipReviewerRequest: true`.

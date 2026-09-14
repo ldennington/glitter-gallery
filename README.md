@@ -90,7 +90,7 @@ Quick start:
 npm run ops:demo:reset   # clean DB/git leftovers and restart processes
 # or start them yourself:
 npm run dev          # Terminal 1
-npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
+SPARKLE_OPS_RUNTIME=cloud npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
 ```
 
 Open [http://localhost:3000/ops](http://localhost:3000/ops) and click

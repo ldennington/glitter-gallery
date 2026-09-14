@@ -13,6 +13,7 @@ import {
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { getRepoUrl } from "../src/lib/sparkle-ops/config";
 
 const ROOT = process.env.SPARKLE_OPS_REPO_ROOT ?? process.cwd();
 const STATE_DIR = join(ROOT, ".sparkle-ops");
@@ -421,24 +422,23 @@ function printEnvHints(): void {
     warn("CURSOR_API_KEY is missing; agent stages will fail.");
   }
 
-  if (process.env.SPARKLE_OPS_RUNTIME?.toLowerCase() === "cloud") {
-    log("SPARKLE_OPS_RUNTIME=cloud");
-  } else {
-    log("Runtime: local (set SPARKLE_OPS_RUNTIME=cloud for cloud demo).");
-  }
+  log(
+    "Demo worker uses SPARKLE_OPS_RUNTIME=cloud (local agents are not used)."
+  );
 }
 
 function startDetached(
   npmScript: string,
   logFile: string,
-  pidFile: string
+  pidFile: string,
+  extraEnv?: Record<string, string>
 ): ChildProcess {
   ensureStateDir();
   const fd = openSync(logFile, "w");
   const child = spawn("npm", ["run", npmScript], {
     cwd: ROOT,
     detached: true,
-    env: process.env,
+    env: { ...process.env, ...extraEnv },
     stdio: ["ignore", fd, fd],
   });
   closeSync(fd);
@@ -475,7 +475,7 @@ async function waitForApp(timeoutMs = 30000): Promise<void> {
 }
 
 function printHelp(): void {
-  console.log(`Reset Sparkle Ops for a fresh local demo.
+  console.log(`Reset Sparkle Ops for a fresh cloud-agent demo.
 
 Usage:
   npm run ops:demo:reset -- [options]
@@ -499,6 +499,7 @@ The script:
   5. Deletes incidents (and stages) from Prisma
   6. Deletes demo orders, then re-seeds products
   7. Restarts npm run dev and npm run ops:worker
+     (worker gets SPARKLE_OPS_RUNTIME=cloud)
 `);
 }
 
@@ -534,7 +535,10 @@ async function main(): Promise<void> {
 
   startDetached("dev", DEV_LOG, DEV_PID_FILE);
   await waitForApp();
-  startDetached("ops:worker", WORKER_LOG, WORKER_PID_FILE);
+  startDetached("ops:worker", WORKER_LOG, WORKER_PID_FILE, {
+    SPARKLE_OPS_RUNTIME: "cloud",
+    SPARKLE_OPS_REPO_URL: getRepoUrl(),
+  });
 
   log("Demo is ready.");
   log(`Ops console: http://localhost:${DEV_PORT}/ops`);
