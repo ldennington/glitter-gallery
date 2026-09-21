@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+const SEARCH_RESULT_LIMIT = 10;
+
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 
@@ -18,6 +20,15 @@ export async function GET(request: NextRequest) {
       ],
     },
     orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      price: true,
+      image: true,
+      category: true,
+    },
+    take: SEARCH_RESULT_LIMIT,
   });
 
   return NextResponse.json(products);
