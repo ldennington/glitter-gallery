@@ -77,21 +77,3 @@ npm run lint    # ESLint
 npm test        # Jest
 npm run build   # Production build
 ```
-
-## ✨ Sparkle Ops (incident → verified PR)
-
-Sparkle Ops is an async incident pipeline powered by the Cursor SDK:
-
-`alert webhook → triage → reproduce → fix → verify → policy → PR → auto-merge`
-
-Quick start:
-
-```bash
-npm run ops:demo:reset   # clean DB/git leftovers and restart processes
-# or start them yourself:
-npm run dev          # Terminal 1
-npm run ops:worker   # Terminal 2 (requires CURSOR_API_KEY)
-```
-
-Open [http://localhost:3000/ops](http://localhost:3000/ops) and click
-**Simulate incident**.

@@ -37,17 +37,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-  sparkle-ops-automerge:
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'sparkle-ops/')
-    needs: build-and-test
-    continue-on-error: true
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Enable auto-merge for Sparkle Ops PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge --rebase --auto "${{ github.event.pull_request.html_url }}"
