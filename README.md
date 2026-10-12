@@ -76,3 +76,19 @@ Open [http://localhost:3000](http://localhost:3000) to see the site.
 npm run lint    # ESLint
 npm run build   # Production build
 ```
+
+---
+
+## 🚀 Deployment
+
+The [CD workflow](.github/workflows/cd.yml) deploys `main` to Azure App Service and runs Prisma migrations against Azure Database for PostgreSQL. It authenticates with OIDC and reads these secrets (repository- or `production` environment-level):
+
+| Secret | Required | Description |
+| --- | --- | --- |
+| `AZURE_CLIENT_ID` | ✅ | Client ID of the identity with a federated credential for this repo |
+| `AZURE_TENANT_ID` | ✅ | Microsoft Entra tenant ID |
+| `AZURE_SUBSCRIPTION_ID` | ✅ | Subscription containing the resources |
+| `AZURE_APP_NAME` | ✅ | App Service (web app) name |
+| `DATABASE_URL` | ✅ | PostgreSQL connection string (`?sslmode=require`) |
+| `AZURE_RESOURCE_GROUP` | Recommended | Resource group of the web app (and PostgreSQL server) |
+| `AZURE_POSTGRES_SERVER_NAME` | Optional | If set, the runner's IP is temporarily allowed through the PostgreSQL firewall while migrations run |

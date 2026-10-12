@@ -65,6 +65,8 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ secrets.AZURE_APP_NAME }}
+          # Disambiguates apps with the same name in different resource groups.
+          resource-group-name: ${{ secrets.AZURE_RESOURCE_GROUP }}
           package: deploy
           slot-name: production
 
@@ -72,6 +74,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-and-deploy
     environment: production
+    env:
+      # Optional: when set, the runner's IP is temporarily allowed through the
+      # PostgreSQL Flexible Server firewall for the duration of this job.
+      AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+      AZURE_POSTGRES_SERVER_NAME: ${{ secrets.AZURE_POSTGRES_SERVER_NAME }}
+      FIREWALL_RULE_NAME: gha-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
 
@@ -87,6 +95,27 @@ jobs:
       - name: Generate Prisma Client
         run: npm run prisma:generate
 
+      - name: Log in to Azure
+        if: env.AZURE_POSTGRES_SERVER_NAME != ''
+        uses: azure/login@532459ea530d8321f2fb9bb10d1e0bcf23869a43
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Allow runner IP through PostgreSQL firewall
+        id: pg-firewall
+        if: env.AZURE_POSTGRES_SERVER_NAME != ''
+        run: |
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          az postgres flexible-server firewall-rule create \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --server-name "$AZURE_POSTGRES_SERVER_NAME" \
+            --name "$FIREWALL_RULE_NAME" \
+            --start-ip-address "$RUNNER_IP" \
+            --end-ip-address "$RUNNER_IP" \
+            --output none
+
       - name: Run Prisma migrations
         run: npx prisma migrate deploy
         env:
@@ -96,3 +125,13 @@ jobs:
         run: npm run db:seed
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Remove runner IP from PostgreSQL firewall
+        if: always() && steps.pg-firewall.outcome != 'skipped'
+        run: |
+          az postgres flexible-server firewall-rule delete \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --server-name "$AZURE_POSTGRES_SERVER_NAME" \
+            --name "$FIREWALL_RULE_NAME" \
+            --yes \
+            --output none
