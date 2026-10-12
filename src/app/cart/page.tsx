@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import OrderTotals from "@/components/OrderTotals";
+import PromoCodeForm from "@/components/PromoCodeForm";
 import { useCart } from "@/lib/cart-context";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, totalPrice, totalItems } = useCart();
+  const { items, updateQuantity, removeItem, totalItems } = useCart();
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -68,20 +70,21 @@ export default function CartPage() {
               </li>
             ))}
           </ul>
-            <div className="p-6 bg-purple-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 dark:bg-slate-800/60">
-              <div className="text-purple-700 dark:text-purple-300">
+          <div className="p-6 bg-purple-50/50 grid gap-6 sm:grid-cols-2 sm:items-start dark:bg-slate-800/60">
+            <PromoCodeForm />
+            <div className="space-y-4">
+              <p className="text-sm text-purple-700 dark:text-purple-300">
                 <span className="font-medium">{totalItems}</span> item
-                {totalItems === 1 ? "" : "s"} · Total{" "}
-                <span className="font-bold text-xl text-purple-900 dark:text-purple-100">
-                  ${totalPrice.toFixed(2)}
-                </span>
-              </div>
-            <Link
-              href="/checkout"
-              className="bg-gradient-to-r from-purple-400 via-pink-300 to-teal-300 text-slate-700/80 px-6 py-3 rounded-full font-medium hover:brightness-105 hover:shadow-md transition-all"
-            >
-              Checkout →
-            </Link>
+                {totalItems === 1 ? "" : "s"}
+              </p>
+              <OrderTotals />
+              <Link
+                href="/checkout"
+                className="block text-center bg-gradient-to-r from-purple-400 via-pink-300 to-teal-300 text-slate-700/80 px-6 py-3 rounded-full font-medium hover:brightness-105 hover:shadow-md transition-all"
+              >
+                Checkout →
+              </Link>
+            </div>
           </div>
         </div>
       )}
