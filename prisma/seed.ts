@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type DiscountType } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
@@ -72,6 +72,40 @@ const products = [
   },
 ];
 
+const promoCodes: {
+  code: string;
+  description: string;
+  discountType: DiscountType;
+  discountValue: number;
+  minSubtotal: number | null;
+  maxRedemptions: number | null;
+}[] = [
+  {
+    code: "SPARKLE10",
+    description: "10% off your entire order.",
+    discountType: "PERCENT",
+    discountValue: 10,
+    minSubtotal: null,
+    maxRedemptions: null,
+  },
+  {
+    code: "GLITTER5",
+    description: "$5 off orders of $25 or more.",
+    discountType: "FIXED",
+    discountValue: 5,
+    minSubtotal: 25,
+    maxRedemptions: null,
+  },
+  {
+    code: "SHINEBRIGHT25",
+    description: "25% off orders of $50 or more — limited to the first 100 orders.",
+    discountType: "PERCENT",
+    discountValue: 25,
+    minSubtotal: 50,
+    maxRedemptions: 100,
+  },
+];
+
 async function main() {
   console.log("🌟 Seeding Glitter Gallery products...");
 
@@ -87,6 +121,19 @@ async function main() {
   }
 
   console.log("✨ Seeded 8 glitter products!");
+
+  console.log("🎟️ Seeding promo codes...");
+
+  for (const promo of promoCodes) {
+    // redemptionCount is intentionally left out so re-seeding preserves usage.
+    await prisma.promoCode.upsert({
+      where: { code: promo.code },
+      update: promo,
+      create: promo,
+    });
+  }
+
+  console.log(`✨ Seeded ${promoCodes.length} promo codes!`);
 }
 
 main()

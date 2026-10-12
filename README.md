@@ -57,7 +57,7 @@ npm install
 ```bash
 npm run prisma:generate   # Generate the Prisma client
 npm run db:push           # Push the schema to your database
-npm run db:seed           # Seed with sample glitter products
+npm run db:seed           # Seed with sample glitter products and promo codes
 ```
 
 ### 5. Run the app
@@ -67,6 +67,29 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to see the site.
+
+---
+
+## 🎟️ Promo Codes
+
+Shoppers can apply a promo code on the cart or checkout page. Codes are stored in the `PromoCode` table and support:
+
+- A **percent** or **fixed** (dollar) discount
+- An optional minimum order subtotal
+- An optional expiry date and maximum number of redemptions
+- An `active` flag to turn a code off without deleting it
+
+The discount is previewed in the browser, but `POST /api/orders` re-prices the cart and re-validates the code before saving the order. Redemptions are counted when an order is placed.
+
+The seed script adds these sample codes:
+
+| Code | Discount |
+| --- | --- |
+| `SPARKLE10` | 10% off any order |
+| `GLITTER5` | $5 off orders of $25 or more |
+| `SHINEBRIGHT25` | 25% off orders of $50 or more (first 100 orders) |
+
+> ℹ️ The CD workflow runs the seed on every deploy, so these codes are also available in production. Re-seeding updates each code's settings but keeps its redemption count.
 
 ---
 

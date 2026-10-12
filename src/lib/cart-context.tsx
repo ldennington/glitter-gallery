@@ -1,6 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import {
+  evaluatePromo,
+  fromCents,
+  toCents,
+  type PromoDetails,
+  type PromoEvaluation,
+} from "@/lib/promo";
 
 export interface CartItem {
   id: string;
@@ -17,13 +24,22 @@ interface CartContextType {
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
-  totalPrice: number;
+  subtotal: number;
+  /** Promo code the shopper applied, even if the cart no longer qualifies. */
+  promo: PromoDetails | null;
+  /** Result of applying `promo` to the current subtotal; null when no promo. */
+  promoEvaluation: PromoEvaluation | null;
+  applyPromo: (promo: PromoDetails) => void;
+  removePromo: () => void;
+  discount: number;
+  total: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [promo, setPromo] = useState<PromoDetails | null>(null);
 
   const addItem = useCallback((product: Omit<CartItem, "quantity">) => {
     setItems((prev) => {
@@ -55,6 +71,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setPromo(null);
+  }, []);
+
+  const applyPromo = useCallback((details: PromoDetails) => {
+    setPromo(details);
+  }, []);
+
+  const removePromo = useCallback(() => {
+    setPromo(null);
   }, []);
 
   const totalItems = useMemo(
@@ -62,14 +87,53 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items]
   );
 
-  const totalPrice = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+  const subtotal = useMemo(
+    () =>
+      fromCents(
+        items.reduce((sum, item) => sum + toCents(item.price) * item.quantity, 0)
+      ),
     [items]
   );
 
+  const promoEvaluation = useMemo(
+    () => (promo ? evaluatePromo(promo, subtotal) : null),
+    [promo, subtotal]
+  );
+
+  const discount = promoEvaluation?.discount ?? 0;
+  const total = promoEvaluation?.total ?? subtotal;
+
   const value = useMemo(
-    () => ({ items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice }),
-    [items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice]
+    () => ({
+      items,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+      totalItems,
+      subtotal,
+      promo,
+      promoEvaluation,
+      applyPromo,
+      removePromo,
+      discount,
+      total,
+    }),
+    [
+      items,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+      totalItems,
+      subtotal,
+      promo,
+      promoEvaluation,
+      applyPromo,
+      removePromo,
+      discount,
+      total,
+    ]
   );
 
   return <CartContext value={value}>{children}</CartContext>;
