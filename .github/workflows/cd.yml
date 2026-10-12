@@ -69,6 +69,11 @@ jobs:
           resource-group-name: ${{ secrets.AZURE_RESOURCE_GROUP }}
           package: deploy
           slot-name: production
+          # Wipe wwwroot before extracting. Next.js writes a runtime route cache
+          # (.next/server/route-cache) that isn't part of the build output; if it
+          # survives a deploy, prerendered pages (/cart, /checkout) are served
+          # from the previous build, forcing full reloads that empty the cart.
+          clean: true
 
   database-migration:
     runs-on: ubuntu-latest
