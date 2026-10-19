@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import AddToCartButton from "./AddToCartButton";
+import AddToCartButton from "@/components/AddToCartButton";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +47,10 @@ export default async function ProductPage({
             name={product.name}
             price={product.price}
             image={product.image}
-          />
+            className="mt-8 self-start bg-gradient-to-r from-purple-400 via-pink-300 to-teal-300 text-slate-700/80 px-6 py-3 rounded-full font-medium hover:brightness-105 hover:shadow-md transition-all cursor-pointer"
+          >
+            Add to Cart
+          </AddToCartButton>
         </div>
       </div>
     </div>

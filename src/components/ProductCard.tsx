@@ -1,8 +1,6 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/lib/cart-context";
+import AddToCartButton from "@/components/AddToCartButton";
 
 interface ProductCardProps {
   id: string;
@@ -21,8 +19,6 @@ export default function ProductCard({
   image,
   category,
 }: ProductCardProps) {
-  const { addItem } = useCart();
-
   return (
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
       <Link href={`/products/${id}`}>
@@ -50,12 +46,15 @@ export default function ProductCard({
           <span className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             ${price.toFixed(2)}
           </span>
-          <button
-            onClick={() => addItem({ id, name, price, image })}
+          <AddToCartButton
+            id={id}
+            name={name}
+            price={price}
+            image={image}
             className="bg-gradient-to-r from-purple-400 via-pink-300 to-teal-300 text-slate-700/80 px-4 py-2 rounded-full text-sm font-medium hover:brightness-105 hover:shadow-md transition-all cursor-pointer"
           >
             Add to cart
-          </button>
+          </AddToCartButton>
         </div>
       </div>
     </div>
