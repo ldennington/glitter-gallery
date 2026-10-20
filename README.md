@@ -95,7 +95,11 @@ The seed script adds these sample codes:
 
 ## 🧪 Linting & Building
 
+The cart and applied promo are saved in browser session storage for the current
+tab, so page reloads do not lose them. Placing an order clears both.
+
 ```bash
+npm test        # Unit and cart regression tests
 npm run lint    # ESLint
 npm run build   # Production build
 ```
