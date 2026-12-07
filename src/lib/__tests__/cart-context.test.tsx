@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server";
 import ProductCard from "@/components/ProductCard";
 import AddToCartButton from "@/app/products/[id]/AddToCartButton";
 import CartPage from "@/app/cart/page";
-import { CartProvider, useCart } from "@/lib/cart-context";
+import { CartProvider, useAddToCart, useCart } from "@/lib/cart-context";
 import type { PromoDetails } from "@/lib/promo";
 
 const product = {
@@ -80,6 +80,24 @@ function productForCart() {
   const { id, name, price, image } = product;
   return { id, name, price, image };
 }
+
+it("does not rerender add-only consumers when the cart or promo changes", async () => {
+  const onRender = jest.fn();
+  function AddOnly() {
+    const addItem = useAddToCart();
+    onRender();
+    return <button onClick={() => addItem(productForCart())}>Add product</button>;
+  }
+
+  const user = userEvent.setup();
+  render(<CartProvider><AddOnly /><Controls /></CartProvider>);
+  const initialRenders = onRender.mock.calls.length;
+  await user.click(screen.getByRole("button", { name: "Add product" }));
+  expect(cartState().items).toEqual([{ ...productForCart(), quantity: 1 }]);
+  await user.click(screen.getByRole("button", { name: "Apply test promo" }));
+  expect(cartState().promo).toEqual(promo);
+  expect(onRender).toHaveBeenCalledTimes(initialRenders);
+});
 
 it("persists duplicate adds, quantity changes, and promos without losing cents", async () => {
   const user = userEvent.setup();
