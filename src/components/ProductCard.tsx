@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/lib/cart-context";
+import { useAddToCart } from "@/lib/cart-context";
 
 interface ProductCardProps {
   id: string;
@@ -21,7 +21,7 @@ export default function ProductCard({
   image,
   category,
 }: ProductCardProps) {
-  const { addItem } = useCart();
+  const addItem = useAddToCart();
 
   return (
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-slate-100 dark:bg-slate-900 dark:border-slate-800">

@@ -36,6 +36,7 @@ interface CartContextType {
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+const AddToCartContext = createContext<CartContextType["addItem"] | undefined>(undefined);
 
 const STORAGE_KEY = "glitter-gallery-cart";
 interface CartState {
@@ -237,7 +238,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  return <CartContext value={value}>{children}</CartContext>;
+  return (
+    <AddToCartContext value={addItem}>
+      <CartContext value={value}>{children}</CartContext>
+    </AddToCartContext>
+  );
+}
+
+export function useAddToCart() {
+  const addItem = useContext(AddToCartContext);
+  if (!addItem) {
+    throw new Error("useAddToCart must be used within a CartProvider");
+  }
+  return addItem;
 }
 
 export function useCart() {

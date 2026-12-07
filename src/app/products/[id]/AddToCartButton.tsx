@@ -1,6 +1,6 @@
 "use client";
 
-import { useCart } from "@/lib/cart-context";
+import { useAddToCart } from "@/lib/cart-context";
 
 interface Props {
   id: string;
@@ -12,7 +12,7 @@ interface Props {
 export default function AddToCartButton(
   { id, name, price, image }: Props
 ) {
-  const { addItem } = useCart();
+  const addItem = useAddToCart();
   return (
     <button
       onClick={() => {
@@ -24,4 +24,3 @@ export default function AddToCartButton(
     </button>
   );
 }
-
