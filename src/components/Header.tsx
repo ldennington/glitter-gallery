@@ -16,11 +16,12 @@ export default function Header() {
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-3 group">
               <Image
-                src="/logo.svg"
+                src="/logo-264.webp"
                 alt="Glitter Gallery"
                 width={88}
                 height={88}
                 priority
+                unoptimized
                 className="group-hover:scale-105 transition-transform"
               />
               <span className="text-4xl font-semibold tracking-tight bg-gradient-to-r from-purple-400 via-pink-300 to-teal-300 bg-clip-text text-transparent">
